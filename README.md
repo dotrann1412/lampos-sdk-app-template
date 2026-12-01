@@ -96,6 +96,20 @@ Camera, microphone and NPU are off unless you start it with them. Stop it with `
 caller only on Linux (`crates/ipc/src/caller.rs`, `SO_PEERCRED`), so on a Mac it refuses. The apps catch the refusal and carry on.
 macOS has no `timeout`; use `perl -e 'alarm 20; exec @ARGV' CMD` in scripts.
 
+**Camera and microphone on macOS.** Name the Mac's own devices: device `0` may be an iPhone through Continuity
+(`ffmpeg -f avfoundation -list_devices true -i ""` lists them). The microphone works at the pinned tag. The camera does not open there
+on a MacBook Pro: lamp-sim asks it for exactly 15 fps, which it refuses through ffmpeg; lampOS #9238 asks a Mac's camera for 30 and adds
+`LAMP_SIM_CAMERA_FPS` (1 to 30, default 6, the frames a second a program's `camera.stream` gets). With a lamp-sim that has it:
+
+```sh
+cargo build --release -p lamp-sim    # a debug lamp-sim tops out at about 15 frames a second: its picture warp takes a whole core
+LAMP_SIM_CAMERA="MacBook Pro Camera" LAMP_SIM_MIC=":MacBook Pro Microphone" LAMP_SIM_CAMERA_FPS=24 \
+  target/release/lamp-sim run ~/.lampsim/demo --bin-dir target/debug --listen 127.0.0.1:7741 --camera --microphone &
+```
+
+The lamp in 3D, in a browser: `(cd sdk/js && npm install && git lfs pull --include=robots/lamp/hardware/cad/glb/lamp.glb && LAMPOS_HOME=$LAMPOS_HOME node examples/twin/server.js)`
+prints a `http://localhost:8737/?t=...` link (this computer only). Its "what the lamp sees" panel shows about one picture a second.
+
 ## OpenClaw drives the lamp
 
 Follow `openclaw/README.md` (install OpenClaw, put `openclaw.json.example` in its config, `openclaw mcp probe`, give it a model), then the prompts in
